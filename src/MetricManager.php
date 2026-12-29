@@ -6,6 +6,9 @@ namespace Craftix\Swoole\Metrics;
 
 use BackedEnum;
 use Closure;
+use Craftix\Swoole\Metrics\Formatter\AbstractFormatter;
+use Craftix\Swoole\Metrics\Store\MetricStore;
+use Craftix\Swoole\Metrics\Store\TableMetricStore;
 use InvalidArgumentException;
 use LogicException;
 use RuntimeException;

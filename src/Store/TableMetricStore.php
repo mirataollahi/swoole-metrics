@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Craftix\Swoole\Metrics;
+namespace Craftix\Swoole\Metrics\Store;
 
 use LogicException;
 use Swoole\Table;

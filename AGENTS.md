@@ -12,13 +12,13 @@
 - `src/MetricScope.php` — `WORKER` / `SERVER`.
 - `src/MetricType.php` — `COUNTER` / `GAUGE`.
 - `src/Aggregation.php` — `SUM` / `MAX` / `LAST`.
-- `src/MetricStore.php` — storage contract.
-- `src/TableMetricStore.php` — default `Swoole\Table` store.
-- `src/InMemoryMetricStore.php` — process-local store for tests/single-process usage.
+- `src/Store/MetricStore.php` — storage contract (`Craftix\Swoole\Metrics\Store`).
+- `src/Store/TableMetricStore.php` — default `Swoole\Table` store.
+- `src/Store/InMemoryMetricStore.php` — process-local store for tests/single-process usage.
 - `src/MetricsSnapshot.php` — immutable snapshot DTO (`metrics`, `workers`, `definitions`, metadata).
-- `src/AbstractFormatter.php` — formatter base class.
-- `src/PrometheusFormatter.php` — Prometheus text format exporter.
-- `src/JsonFormatter.php` — JSON exporter.
+- `src/Formatter/AbstractFormatter.php` — formatter base class (`Craftix\Swoole\Metrics\Formatter`).
+- `src/Formatter/PrometheusFormatter.php` — Prometheus text format exporter.
+- `src/Formatter/JsonFormatter.php` — JSON exporter.
 - `examples/` — runnable examples.
 - `tests/MetricManagerTest.php` — unit tests.
 - `integration-tests/StressTest.php` — fork-based concurrency/heap test.

@@ -27,7 +27,7 @@ declare(strict_types=1);
 require 'vendor/autoload.php';
 
 use Craftix\Swoole\Metrics\MetricManager;
-use Craftix\Swoole\Metrics\PrometheusFormatter;
+use Craftix\Swoole\Metrics\Formatter\PrometheusFormatter;
 use Swoole\Http\Request;
 use Swoole\Http\Response;
 use Swoole\Http\Server;
@@ -139,11 +139,11 @@ $snapshot->definitions;                    // MetricDefinition objects.
 $snapshot->toArray();                      // Legacy array shape.
 ```
 
-Formatters extend `AbstractFormatter` and receive a `MetricsSnapshot`:
+Formatters extend `Craftix\Swoole\Metrics\Formatter\AbstractFormatter` and receive a `MetricsSnapshot`:
 
 ```php
-use Craftix\Swoole\Metrics\JsonFormatter;
-use Craftix\Swoole\Metrics\PrometheusFormatter;
+use Craftix\Swoole\Metrics\Formatter\JsonFormatter;
+use Craftix\Swoole\Metrics\Formatter\PrometheusFormatter;
 
 // Prometheus text format (aggregate samples):
 $text = (new PrometheusFormatter())->format($metrics->snapshot());
@@ -162,10 +162,10 @@ Register custom output by implementing `format(MetricsSnapshot $snapshot): strin
 
 ## Storage
 
-The default `TableMetricStore` wraps a fixed-schema `Swoole\Table` allocated once before fork. For tests or single-process use, `InMemoryMetricStore` provides the same `MetricStore` contract without shared memory. You can pass any `MetricStore` implementation via the constructor `store:` argument.
+The default `Craftix\Swoole\Metrics\Store\TableMetricStore` wraps a fixed-schema `Swoole\Table` allocated once before fork. For tests or single-process use, `Craftix\Swoole\Metrics\Store\InMemoryMetricStore` provides the same `MetricStore` contract without shared memory. You can pass any `MetricStore` implementation via the constructor `store:` argument.
 
 ```php
-use Craftix\Swoole\Metrics\InMemoryMetricStore;
+use Craftix\Swoole\Metrics\Store\InMemoryMetricStore;
 use Craftix\Swoole\Metrics\MetricManager;
 
 $metrics = new MetricManager(1, ['jobs'], intervalMilliseconds: 0, store: new InMemoryMetricStore());

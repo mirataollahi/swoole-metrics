@@ -3,14 +3,14 @@
 declare(strict_types=1);
 
 use Craftix\Swoole\Metrics\Aggregation;
-use Craftix\Swoole\Metrics\InMemoryMetricStore;
-use Craftix\Swoole\Metrics\JsonFormatter;
+use Craftix\Swoole\Metrics\Store\InMemoryMetricStore;
+use Craftix\Swoole\Metrics\Formatter\JsonFormatter;
 use Craftix\Swoole\Metrics\Metric;
 use Craftix\Swoole\Metrics\MetricDefinition;
 use Craftix\Swoole\Metrics\MetricManager;
 use Craftix\Swoole\Metrics\MetricScope;
 use Craftix\Swoole\Metrics\MetricType;
-use Craftix\Swoole\Metrics\PrometheusFormatter;
+use Craftix\Swoole\Metrics\Formatter\PrometheusFormatter;
 use PHPUnit\Framework\TestCase;
 
 enum SuiteMetric: string

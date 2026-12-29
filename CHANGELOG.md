@@ -7,7 +7,8 @@
 - Custom metric definitions and string-backed enums; subclassable collector.
 - Added metric types (`COUNTER`, `GAUGE`) and worker aggregation strategies (`SUM`, `MAX`, `LAST`).
 - Added immutable `MetricsSnapshot` API and `AbstractFormatter`, `PrometheusFormatter`, `JsonFormatter`.
-- Added `MetricStore` abstraction with `TableMetricStore` and `InMemoryMetricStore`.
+- Added `MetricStore` abstraction with `TableMetricStore` and `InMemoryMetricStore` under `Craftix\Swoole\Metrics\Store`.
+- Organized formatters under `Craftix\Swoole\Metrics\Formatter`.
 - Added optional metric help text for exporters.
 - API, lifecycle, multi-process stress and HTTP integration tests.
 - Renamed package from `craftix/swoole-metric-manager` to `craftix/swoole-metrics`; namespace moved to `Craftix\Swoole\Metrics`.
