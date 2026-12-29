@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Craftix\Swoole\Metrics\Formatter;
 
 use Craftix\Swoole\Metrics\MetricManager;
-use Craftix\Swoole\Metrics\MetricsSnapshot;
+use Craftix\Swoole\Metrics\Snapshot\MetricsSnapshot;
 
 /** Base class for snapshot output formatters. */
 abstract class AbstractFormatter

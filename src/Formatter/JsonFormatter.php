@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Craftix\Swoole\Metrics\Formatter;
 
-use Craftix\Swoole\Metrics\MetricsSnapshot;
+use Craftix\Swoole\Metrics\Snapshot\MetricsSnapshot;
 use JsonException;
 
 /** Formats a MetricsSnapshot as a JSON object matching the legacy array output. */

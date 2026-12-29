@@ -77,6 +77,10 @@ final class ServerTest extends TestCase
 
             // Issue 20 more requests (21 total including the warm-up above).
             for ($i = 0; $i < 20; $i++) {
+                if ($i === 19) {
+                    // Allow the server-wide publisher timer (100ms) to take a global stats sample.
+                    usleep(200000);
+                }
                 $last = file_get_contents($url, false, $context);
             }
 
@@ -86,6 +90,12 @@ final class ServerTest extends TestCase
             self::assertSame(21, $data['hits']);
             self::assertTrue($data['ram_usage'] > 0);
             self::assertTrue($data['request_count'] > 0);
+            self::assertTrue($data['accept_client_count'] > 0);
+            self::assertTrue($data['total_recv_bytes'] > 0);
+            self::assertArrayHasKey('worker_request_count', $data);
+            self::assertArrayHasKey('worker_concurrency', $data);
+            self::assertArrayHasKey('coroutine_peek_num', $data);
+            self::assertArrayHasKey('task_queue_num', $data);
         } finally {
             posix_kill($pid, SIGTERM);
             $stopped = false;

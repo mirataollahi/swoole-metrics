@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Craftix\Swoole\Metrics\Formatter;
 
-use Craftix\Swoole\Metrics\MetricScope;
-use Craftix\Swoole\Metrics\MetricsSnapshot;
-use Craftix\Swoole\Metrics\MetricType;
+use Craftix\Swoole\Metrics\Definition\MetricScope;
+use Craftix\Swoole\Metrics\Definition\MetricType;
+use Craftix\Swoole\Metrics\Snapshot\MetricsSnapshot;
 
 /** Formats a MetricsSnapshot as Prometheus text exposition format (version 0.0.4). */
 final class PrometheusFormatter extends AbstractFormatter

@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-use Craftix\Swoole\Metrics\Aggregation;
+use Craftix\Swoole\Metrics\Definition\Aggregation;
 use Craftix\Swoole\Metrics\Store\InMemoryMetricStore;
 use Craftix\Swoole\Metrics\Formatter\JsonFormatter;
 use Craftix\Swoole\Metrics\Metric;
-use Craftix\Swoole\Metrics\MetricDefinition;
+use Craftix\Swoole\Metrics\Definition\MetricDefinition;
 use Craftix\Swoole\Metrics\MetricManager;
-use Craftix\Swoole\Metrics\MetricScope;
-use Craftix\Swoole\Metrics\MetricType;
+use Craftix\Swoole\Metrics\Definition\MetricScope;
+use Craftix\Swoole\Metrics\Definition\MetricType;
 use Craftix\Swoole\Metrics\Formatter\PrometheusFormatter;
 use PHPUnit\Framework\TestCase;
 
@@ -397,6 +397,32 @@ final class MetricManagerTest extends TestCase
         $formattedViaManager = $metrics->format(new PrometheusFormatter(), false);
         self::assertSame($prometheus, $formattedViaManager);
         $metrics->destroy();
+    }
+
+    public function testBuiltInMetricNamesAreUniqueAndScopesAreCorrect(): void
+    {
+        $names = Metric::values();
+        self::assertSame($names, array_values(array_unique($names)));
+
+        $definitions = [];
+        foreach (Metric::cases() as $case) {
+            $definitions[$case->value] = $case->definition();
+        }
+        $defaults = new MetricManager(1, intervalMilliseconds: 0, collectRuntime: false);
+        self::assertEquals($definitions, $defaults->getDefinitions());
+        $defaults->destroy();
+
+        self::assertSame(MetricScope::SERVER, $definitions['request_count']->scope);
+        self::assertSame(MetricType::COUNTER, $definitions['request_count']->type);
+        self::assertSame(MetricScope::WORKER, $definitions['worker_request_count']->scope);
+        self::assertSame(MetricType::COUNTER, $definitions['worker_request_count']->type);
+        self::assertSame(MetricScope::WORKER, $definitions['coroutine_num']->scope);
+        self::assertSame(Aggregation::SUM, $definitions['coroutine_num']->aggregation);
+        self::assertSame(MetricScope::WORKER, $definitions['worker_concurrency']->scope);
+        self::assertSame(MetricScope::SERVER, $definitions['connection_count']->scope);
+        self::assertSame(Aggregation::LAST, $definitions['connection_count']->aggregation);
+        self::assertSame(MetricType::GAUGE, $definitions['connection_count']->type);
+        self::assertSame(MetricScope::SERVER, $definitions['task_queue_num']->scope);
     }
 
     public function testJsonFormatterAndSnapshot(): void

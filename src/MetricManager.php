@@ -6,7 +6,11 @@ namespace Craftix\Swoole\Metrics;
 
 use BackedEnum;
 use Closure;
+use Craftix\Swoole\Metrics\Definition\Aggregation;
+use Craftix\Swoole\Metrics\Definition\MetricDefinition;
+use Craftix\Swoole\Metrics\Definition\MetricScope;
 use Craftix\Swoole\Metrics\Formatter\AbstractFormatter;
+use Craftix\Swoole\Metrics\Snapshot\MetricsSnapshot;
 use Craftix\Swoole\Metrics\Store\MetricStore;
 use Craftix\Swoole\Metrics\Store\TableMetricStore;
 use InvalidArgumentException;
@@ -528,22 +532,50 @@ class MetricManager
         }
         if ($this->server !== null) {
             $stats = $this->server->stats();
-            $mapping = [
-                'worker_request_count' => Metric::REQUEST_COUNT->value,
-                'worker_response_count' => Metric::RESPONSE_COUNT->value,
-                'coroutine_num' => Metric::COROUTINE_NUM->value,
-            ];
-            if ($this->isServerMetricWorker()) {
-                $mapping += [
-                    'connection_num' => Metric::CONNECTION_COUNT->value,
-                    'accept_count' => Metric::ACCEPT_CLIENT_COUNT->value,
-                    'abort_count' => Metric::ABORT_CLIENT_COUNT->value,
-                    'close_count' => Metric::CLOSE_CLIENT_COUNT->value,
+            if (is_array($stats)) {
+                // Worker-local stats come from the current worker process.
+                $mapping = [
+                    'worker_request_count' => Metric::WORKER_REQUEST_COUNT->value,
+                    'worker_response_count' => Metric::WORKER_RESPONSE_COUNT->value,
+                    'worker_dispatch_count' => Metric::WORKER_DISPATCH_COUNT->value,
+                    'worker_concurrency' => Metric::WORKER_CONCURRENCY->value,
+                    'coroutine_num' => Metric::COROUTINE_NUM->value,
+                    'coroutine_peek_num' => Metric::COROUTINE_PEEK_NUM->value,
                 ];
-            }
-            foreach ($mapping as $source => $target) {
-                if (isset($stats[$source])) {
-                    $metrics[$target] = $stats[$source];
+                if ($this->isServerMetricWorker()) {
+                    // Server-wide stats already aggregate all workers in Swoole.
+                    $mapping += [
+                        'start_time' => Metric::START_TIME->value,
+                        'connection_num' => Metric::CONNECTION_COUNT->value,
+                        'concurrency' => Metric::CONCURRENCY->value,
+                        'abort_count' => Metric::ABORT_CLIENT_COUNT->value,
+                        'accept_count' => Metric::ACCEPT_CLIENT_COUNT->value,
+                        'close_count' => Metric::CLOSE_CLIENT_COUNT->value,
+                        'request_count' => Metric::REQUEST_COUNT->value,
+                        'response_count' => Metric::RESPONSE_COUNT->value,
+                        'dispatch_count' => Metric::DISPATCH_COUNT->value,
+                        'total_recv_bytes' => Metric::TOTAL_RECV_BYTES->value,
+                        'total_send_bytes' => Metric::TOTAL_SEND_BYTES->value,
+                        'pipe_packet_msg_id' => Metric::PIPE_PACKET_MSG_ID->value,
+                        'session_round' => Metric::SESSION_ROUND->value,
+                        'min_fd' => Metric::MIN_FD->value,
+                        'max_fd' => Metric::MAX_FD->value,
+                        'worker_num' => Metric::WORKER_NUM->value,
+                        'task_worker_num' => Metric::TASK_WORKER_NUM->value,
+                        'user_worker_num' => Metric::USER_WORKER_NUM->value,
+                        'idle_worker_num' => Metric::IDLE_WORKER_NUM->value,
+                        'task_idle_worker_num' => Metric::TASK_IDLE_WORKER_NUM->value,
+                        'tasking_num' => Metric::TASKING_NUM->value,
+                        'task_count' => Metric::TASK_COUNT->value,
+                        'task_queue_num' => Metric::TASK_QUEUE_NUM->value,
+                        'task_queue_bytes' => Metric::TASK_QUEUE_BYTES->value,
+                    ];
+                }
+                foreach ($mapping as $source => $target) {
+                    // Missing keys are normal across Swoole versions; retain the last value.
+                    if (array_key_exists($source, $stats) && (is_int($stats[$source]) || is_float($stats[$source]))) {
+                        $metrics[$target] = $stats[$source];
+                    }
                 }
             }
         }

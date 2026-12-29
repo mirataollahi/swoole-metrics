@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2
+
+- Expanded built-in `server->stats()` coverage to all documented/observed fields with correct global vs worker-local scopes and no duplicate metrics.
+- Handle missing, added, or non-numeric Swoole stats keys safely across Swoole versions.
+- Organized definitions under `Craftix\Swoole\Metrics\Definition` and snapshots under `Craftix\Swoole\Metrics\Snapshot`.
+- Updated tests and README for the complete stats list and folder layout.
+
 ## 1.0.1
 
 - Organized stores under `Craftix\Swoole\Metrics\Store` and formatters under `Craftix\Swoole\Metrics\Formatter`.

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Craftix\Swoole\Metrics;
+namespace Craftix\Swoole\Metrics\Definition;
 
 /** Strategy used to combine worker-scoped values into a server-wide aggregate. */
 enum Aggregation: string

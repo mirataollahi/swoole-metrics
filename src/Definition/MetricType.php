@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Craftix\Swoole\Metrics;
+namespace Craftix\Swoole\Metrics\Definition;
 
 /** Semantic metric type, mainly used to decide aggregation and exporter hints. */
 enum MetricType: string

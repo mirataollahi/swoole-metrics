@@ -76,11 +76,11 @@ Each metric has a `MetricScope` and a `MetricType`:
 - `MetricType::GAUGE` — point-in-time value; supports `SUM`, `MAX`, or `LAST`.
 
 ```php
-use Craftix\Swoole\Metrics\Aggregation;
-use Craftix\Swoole\Metrics\MetricDefinition;
+use Craftix\Swoole\Metrics\Definition\Aggregation;
+use Craftix\Swoole\Metrics\Definition\MetricDefinition;
 use Craftix\Swoole\Metrics\MetricManager;
-use Craftix\Swoole\Metrics\MetricScope;
-use Craftix\Swoole\Metrics\MetricType;
+use Craftix\Swoole\Metrics\Definition\MetricScope;
+use Craftix\Swoole\Metrics\Definition\MetricType;
 
 $metrics = new MetricManager(
     workerCount: 4,
@@ -110,19 +110,47 @@ String-backed enums also work anywhere a metric name is accepted. You can extend
 
 `Metric::values()` returns all built-in names. `includeDefaultMetrics: false` disables them.
 
-| Metric | Scope | Type / aggregation | Source |
-| --- | --- | --- | --- |
-| `coroutine_num` | Worker | Gauge / SUM | `Coroutine::stats()` or `server->stats()` |
-| `ram_usage` | Worker | Gauge / SUM | `memory_get_usage(true)` |
-| `request_count` | Worker | Counter / SUM | `worker_request_count` |
-| `response_count` | Worker | Counter / SUM | `worker_response_count` |
-| `cpu_usage` | Server | Gauge / LAST | System 1-minute load average (not CPU %) |
-| `connection_count` | Server | Gauge / LAST | `connection_num` |
-| `accept_client_count` | Server | Counter / SUM | `accept_count` |
-| `abort_client_count` | Server | Counter / SUM | `abort_count` |
-| `close_client_count` | Server | Counter / SUM | `close_count` |
+Every `server->stats()` field is mapped to exactly one metric; global stats stay server-wide and worker-local stats stay per-worker. Missing fields (for example task stats when task workers are disabled, or fields added/removed in another Swoole version) are ignored safely and keep their previous value. Unknown future fields are ignored.
 
-Missing server stats fields keep their previous value. Only the designated `serverMetricWorkerId` (default `0`) publishes server-scoped samples.
+| Metric | Scope | Type / aggregation | Source | Swoole scope |
+| --- | --- | --- | --- | --- |
+| `coroutine_num` | Worker | Gauge / SUM | `coroutine_num` or `Coroutine::stats()` | Worker-local |
+| `coroutine_peek_num` | Worker | Gauge / SUM | `coroutine_peek_num` | Worker-local |
+| `worker_concurrency` | Worker | Gauge / SUM | `worker_concurrency` | Worker-local |
+| `ram_usage` | Worker | Gauge / SUM | `memory_get_usage(true)` | Worker-local |
+| `worker_request_count` | Worker | Counter / SUM | `worker_request_count` | Worker-local |
+| `worker_response_count` | Worker | Counter / SUM | `worker_response_count` | Worker-local |
+| `worker_dispatch_count` | Worker | Counter / SUM | `worker_dispatch_count` | Worker-local |
+| `cpu_usage` | Server | Gauge / LAST | 1-minute load average (not CPU %) | Global/system |
+| `start_time` | Server | Gauge / LAST | `start_time` | Global |
+| `connection_count` | Server | Gauge / LAST | `connection_num` | Global |
+| `concurrency` | Server | Gauge / LAST | `concurrency` | Global |
+| `accept_client_count` | Server | Counter / SUM | `accept_count` | Global |
+| `abort_client_count` | Server | Counter / SUM | `abort_count` | Global |
+| `close_client_count` | Server | Counter / SUM | `close_count` | Global |
+| `request_count` | Server | Counter / SUM | `request_count` | Global |
+| `response_count` | Server | Counter / SUM | `response_count` | Global |
+| `dispatch_count` | Server | Counter / SUM | `dispatch_count` | Global |
+| `total_recv_bytes` | Server | Counter / SUM | `total_recv_bytes` | Global |
+| `total_send_bytes` | Server | Counter / SUM | `total_send_bytes` | Global |
+| `pipe_packet_msg_id` | Server | Gauge / LAST | `pipe_packet_msg_id` | Global |
+| `session_round` | Server | Gauge / LAST | `session_round` | Global |
+| `min_fd` | Server | Gauge / LAST | `min_fd` | Global |
+| `max_fd` | Server | Gauge / LAST | `max_fd` | Global |
+| `worker_num` | Server | Gauge / LAST | `worker_num` | Global |
+| `task_worker_num` | Server | Gauge / LAST | `task_worker_num` | Global |
+| `user_worker_num` | Server | Gauge / LAST | `user_worker_num` | Global |
+| `idle_worker_num` | Server | Gauge / LAST | `idle_worker_num` | Global |
+| `task_idle_worker_num` | Server | Gauge / LAST | `task_idle_worker_num` | Global |
+| `tasking_num` | Server | Gauge / LAST | `tasking_num` | Global |
+| `task_count` | Server | Gauge / LAST | `task_count` | Global |
+| `task_queue_num` | Server | Gauge / LAST | `task_queue_num` | Global |
+| `task_queue_bytes` | Server | Gauge / LAST | `task_queue_bytes` | Global |
+
+Notes:
+- Global stats (`request_count`, `response_count`, `connection_num`, `total_recv_bytes`, etc.) are already summed by Swoole across workers. Do not use `worker_request_count` for server-wide totals unless you intentionally want the sum of current worker-lifetime counters.
+- Only the designated `serverMetricWorkerId` (default `0`) publishes global/server-scoped samples.
+- `request_count`/`response_count` are global Swoole totals and may lag by one sampling interval; `worker_request_count`/`worker_response_count` are current worker-local values.
 
 ## Reading and formatting
 

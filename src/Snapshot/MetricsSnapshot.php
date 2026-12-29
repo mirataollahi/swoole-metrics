@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Craftix\Swoole\Metrics;
+namespace Craftix\Swoole\Metrics\Snapshot;
+
+use Craftix\Swoole\Metrics\Metric;
+use Craftix\Swoole\Metrics\Definition\MetricDefinition;
 
 /** Immutable snapshot of aggregated metrics at one read point. */
 final readonly class MetricsSnapshot

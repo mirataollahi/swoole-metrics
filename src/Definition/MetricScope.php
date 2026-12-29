@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Craftix\Swoole\Metrics;
+namespace Craftix\Swoole\Metrics\Definition;
 
 /** Defines where a metric is stored and how it is aggregated. */
 enum MetricScope: string

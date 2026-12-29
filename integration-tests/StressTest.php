@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-use Craftix\Swoole\Metrics\MetricDefinition;
+use Craftix\Swoole\Metrics\Definition\MetricDefinition;
 use Craftix\Swoole\Metrics\MetricManager;
-use Craftix\Swoole\Metrics\MetricScope;
+use Craftix\Swoole\Metrics\Definition\MetricScope;
 use PHPUnit\Framework\TestCase;
 
 final class StressTest extends TestCase
