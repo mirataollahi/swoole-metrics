@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.3/phpunit.xsd"
+         bootstrap="tests/bootstrap.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         stopOnFailure="false"
+         failOnWarning="false"
+         failOnNotice="false">
+
+    <testsuites>
+        <!-- Unit tests: no forks, safe to run together in one process.
+             Run with: ./vendor/bin/phpunit ./tests/ -->
+        <testsuite name="default">
+            <file>tests/MetricManagerTest.php</file>
+        </testsuite>
+        <!-- Fork-based integration tests: each must run in its own PHPUnit process
+             because pcntl_fork() + Swoole's global shared-memory state does not mix
+             with the table-heavy unit tests in a single process. -->
+        <testsuite name="stress">
+            <file>integration-tests/StressTest.php</file>
+        </testsuite>
+        <testsuite name="server">
+            <file>integration-tests/ServerTest.php</file>
+        </testsuite>
+    </testsuites>
+
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+
+    <php>
+        <ini name="error_reporting" value="-1"/>
+        <ini name="display_errors" value="1"/>
+    </php>
+
+</phpunit>

@@ -1,0 +1,39 @@
+{
+  "name": "craftix/swoole-metrics",
+  "description": "Lightweight shared-memory metrics manager for long-running multi-worker Swoole applications.",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "swoole",
+    "metrics",
+    "monitoring",
+    "shared-memory",
+    "workers"
+  ],
+  "authors": [
+    {
+      "name": "Craftix",
+      "homepage": "https://github.com/mirataollahi"
+    }
+  ],
+  "require": {
+    "php": "^8.2",
+    "ext-swoole": "^5.1 || ^6.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "Craftix\\Swoole\\Metrics\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "@php vendor/bin/phpunit tests/MetricManagerTest.php",
+    "test:stress": "@php vendor/bin/phpunit integration-tests/StressTest.php",
+    "test:server": "@php vendor/bin/phpunit integration-tests/ServerTest.php"
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10"
+  }
+}

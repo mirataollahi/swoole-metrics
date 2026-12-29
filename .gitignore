@@ -1,0 +1,26 @@
+# Composer dependencies
+vendor/
+
+# IDEs
+.idea/
+.vscode/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+storage/logs/*.log
+
+# PHP
+*.php_cs
+.phpunit.result.cache
+.phpunit.cache
+coverage/
+.coverage
+
+# OS
+.DS_Store
+Thumbs.db
