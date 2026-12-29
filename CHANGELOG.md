@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.0.0 (unreleased)
+## 1.0.1
+
+- Organized stores under `Craftix\Swoole\Metrics\Store` and formatters under `Craftix\Swoole\Metrics\Formatter`.
+- Check the store destroy result and keep constructor cleanup exceptions isolated.
+
+## 1.0.0
 
 - Fixed-schema Swoole Table storage with worker and server aggregation scopes.
 - Optional runtime and server sampling, idempotent worker lifecycle, atomic counters.

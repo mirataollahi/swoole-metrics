@@ -244,16 +244,24 @@ class MetricManager
             throw new LogicException('Cannot destroy shared memory during collection.');
         }
         $this->stop();
-        $this->releaseStore();
+        $store = $this->store;
+        $this->store = null;
+        if ($store !== null && !$store->destroy()) {
+            throw new RuntimeException('Unable to destroy the metrics table.');
+        }
     }
 
-    /** Destroy the backing store and reject later operations through this manager. */
+    /** Destroy the backing store during constructor cleanup without masking the original error. */
     private function releaseStore(): void
     {
         $store = $this->store;
         $this->store = null;
         if ($store !== null) {
-            $store->destroy();
+            try {
+                $store->destroy();
+            } catch (Throwable) {
+                // Cleanup must not hide the original construction error.
+            }
         }
     }
 
